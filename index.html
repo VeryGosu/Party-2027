@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADIEU 2026, WELCOME 2027</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+    :root {
+      --bg-dark: #0b0f18;
+      --bg-mid: #192235;
+      --gold: #d4af37;
+      --gold-deep: #9c791e;
+      --gold-light: #f3e5ab;
+      --paper: #fdfaf3;
+      --ink: #2c2825;
+      --ink-muted: #6e665e;
+      --envelope-body: #6e1c29;
+      --envelope-flap: #872434;
+      --envelope-shadow: #410e16;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Noto Sans KR', sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.12), transparent 55%),
+        radial-gradient(circle at top, var(--bg-mid), var(--bg-dark) 78%);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      padding: 20px;
+      position: relative;
+    }
+
+    #treeCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    body[data-stage="tree"] #treeCanvas { opacity: 1; }
+    body[data-stage="details"] #treeCanvas { opacity: 0.22; }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeStage 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .stage:not(.active) { display: none !important; }
+    .stage.active { display: flex; }
+
+    @keyframes fadeStage {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === 클래식 호텔 스타일 시작 화면 === */
+    .envelope-kicker {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.34em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      opacity: 0.9;
+    }
+
+    .hint {
+      color: var(--gold-light);
+      font-size: 0.86rem;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      margin-bottom: 34px;
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.48; }
+      50% { opacity: 1; }
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 332px;
+      height: 226px;
+      cursor: pointer;
+      perspective: 1200px;
+      filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.62));
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-wrapper.opening:hover {
+      transform: translateY(0);
+    }
+
+    /* 봉투 뒷면 + 안쪽 골드 라이닝 */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 6px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(212, 175, 55, 0.06) 0px,
+          rgba(212, 175, 55, 0.06) 1px,
+          transparent 1px,
+          transparent 9px
+        ),
+        linear-gradient(160deg, #4b121c, var(--envelope-shadow));
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      z-index: 1;
+    }
+
+    /* 내부 편지지 (호텔 인비테이션 카드) */
+    .letter-peek {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 14px;
+      height: 194px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.9), rgba(247, 240, 224, 0.96));
+      border-radius: 4px;
+      border: 1px solid rgba(212, 175, 55, 0.72);
+      outline: 1px solid rgba(212, 175, 55, 0.3);
+      outline-offset: -7px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 18px 16px;
+      transform: translateY(0) scale(0.98);
+      transition:
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.22s,
+        box-shadow 0.85s ease 0.22s;
+      z-index: 2;
+    }
+
+    .letter-monogram {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.66rem;
+      letter-spacing: 0.28em;
+      color: var(--gold-deep);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .letter-ornament {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 110px;
+      margin: 0 auto 10px;
+    }
+
+    .letter-ornament::before,
+    .letter-ornament::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.8), transparent);
+    }
+
+    .letter-ornament span {
+      width: 5px;
+      height: 5px;
+      background: var(--gold);
+      transform: rotate(45deg);
+      display: block;
+    }
+
+    .letter-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: #7e684e;
+      letter-spacing: 0.14em;
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+
+    .letter-main {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.48rem;
+      font-weight: 700;
+      color: var(--envelope-body);
+      letter-spacing: 0.08em;
+      line-height: 1.15;
+    }
+
+    .letter-date {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      color: var(--ink-muted);
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(212, 175, 55, 0.35);
+      width: 140px;
+    }
+
+    /* SVG 봉투 앞면 */
+    .envelope-front-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 6px;
+    }
+
+    /* SVG 플랩 */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 134px;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.35));
+    }
+
+    .envelope-flap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 클래식 왁스 실 (이중 링 + 엠보싱) */
+    .wax-seal {
+      position: absolute;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, #f9e7a2 0%, #d9b243 42%, #a67f1d 78%, #775911 100%);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.45),
+        inset 0 2px 3px rgba(255, 248, 220, 0.7),
+        inset 0 -3px 5px rgba(80, 56, 8, 0.55);
+      z-index: 5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wax-seal::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1px solid rgba(92, 62, 10, 0.55);
+      box-shadow: inset 0 1px 1px rgba(255, 245, 200, 0.45);
+    }
+
+    .wax-seal span {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: 0.08em;
+      color: #46111a;
+      text-shadow: 0 1px 0 rgba(255, 238, 175, 0.55);
+    }
+
+    /* 열림 애니메이션 */
+    .envelope-wrapper.opening .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-wrapper.opening .letter-peek {
+      transform: translateY(-132px) scale(1);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.36);
+    }
+
+    .envelope-wrapper.opening .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.55) rotate(-14deg);
+    }
+
+    /* === 트리 스테이지 === */
+    .tree-stage { min-height: 78vh; justify-content: space-between; text-align: center; padding: 18px 8px; }
+    .tree-header .badge { font-family: 'Cormorant Garamond', serif; font-size: 0.85rem; letter-spacing: 0.24em; color: var(--gold); margin-bottom: 6px; }
+    .tree-header .tree-title { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; color: var(--paper); font-weight: 700; line-height: 1.2; }
+    .tree-footer { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: auto; }
+    .progress-text { font-size: 0.82rem; color: var(--gold-light); letter-spacing: 0.05em; }
+
+    .primary-btn {
+      width: 100%; max-width: 300px; padding: 14px 22px;
+      border: 1px solid var(--gold); border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold), #b99124);
+      color: #1a1308; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.28);
+      transition: transform 0.2s ease, opacity 0.3s ease;
+    }
+    .primary-btn:hover { transform: translateY(-2px); }
+    .primary-btn.soft { opacity: 0.72; background: rgba(253, 250, 243, 0.14); color: var(--gold-light); box-shadow: none; }
+
+    /* === 상세 초대장 카드 === */
+    .card {
+      width: 100%; background: var(--paper); border-radius: 14px;
+      padding: 34px 24px 28px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      outline: 1px solid rgba(212, 175, 55, 0.25); outline-offset: -8px;
+      text-align: center;
+    }
+    .card .badge { font-family: 'Cormorant Garamond', serif; font-size: 0.82rem; letter-spacing: 0.22em; color: var(--gold); font-weight: 700; margin-bottom: 10px; }
+    .title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; line-height: 1.22; color: var(--envelope-body); font-weight: 700; }
+    .divider { width: 48px; height: 1px; background: var(--gold); margin: 18px auto; }
+    .greeting { font-size: 0.92rem; line-height: 1.75; color: var(--ink-muted); font-weight: 300; margin-bottom: 20px; word-break: keep-all; }
+
+    .countdown-box { background: #f5efe2; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 10px; padding: 15px 12px; margin-bottom: 18px; }
+    .dday-label { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 700; color: var(--envelope-body); margin-bottom: 10px; letter-spacing: 0.06em; }
+    .timer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .timer-item { background: #fffdf8; border-radius: 6px; padding: 8px 4px; border: 1px solid rgba(0, 0, 0, 0.05); }
+    .timer-num { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; font-weight: 700; color: var(--ink); display: block; line-height: 1.1; }
+    .timer-unit { font-size: 0.65rem; color: var(--ink-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .info-section { text-align: left; background: #faf6ed; border-radius: 10px; padding: 16px 18px; font-size: 0.9rem; line-height: 1.65; margin-bottom: 18px; }
+    .info-row { display: flex; gap: 12px; margin-bottom: 10px; }
+    .info-row:last-child { margin-bottom: 0; }
+    .info-label { min-width: 44px; font-weight: 700; color: var(--envelope-body); font-size: 0.85rem; }
+    .info-value { color: var(--ink); word-break: keep-all; }
+    .tbd-badge { display: inline-block; font-size: 0.78rem; color: var(--ink-muted); background: #e9e1d2; padding: 2px 8px; border-radius: 99px; }
+    .map-links { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .map-btn { flex: 1; min-width: 80px; text-align: center; text-decoration: none; font-size: 0.78rem; font-weight: 500; color: var(--paper); background: var(--envelope-body); padding: 8px 10px; border-radius: 6px; }
+
+    .rsvp-box {
+      position: relative;
+      text-align: left;
+      background: #f5efe2;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 10px;
+      padding: 16px 16px 18px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .rsvp-title { font-size: 0.92rem; font-weight: 700; color: var(--envelope-body); margin-bottom: 12px; text-align: center; }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--ink-muted); margin-bottom: 6px; }
+    .name-input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(44, 40, 37, 0.2); background: #fffdf8; font-family: inherit; font-size: 0.9rem; color: var(--ink); outline: none; }
+    .name-input:focus { border-color: var(--envelope-body); }
+    .attendance-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; position: relative; }
+    .attendance-option input { display: none; }
+    .attendance-option span {
+      display: block;
+      text-align: center;
+      padding: 9px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(44, 40, 37, 0.18);
+      background: #fffdf8;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .attendance-option input:checked + span {
+      background: var(--envelope-body);
+      border-color: var(--envelope-body);
+      color: var(--paper);
+      font-weight: 700;
+    }
+    #declineOption {
+      position: relative;
+      z-index: 3;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .escape-msg {
+      position: relative;
+      z-index: 10;
+      display: none;
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--envelope-body);
+      text-align: center;
+      font-weight: 500;
+    }
+    .escape-msg.show { display: block; }
+    .rsvp-submit-btn {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--envelope-body);
+      color: var(--paper);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .rsvp-submit-btn:hover { background: #5e1824; }
+    .rsvp-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .rsvp-result { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #fffdf8; border: 1px dashed rgba(124, 35, 50, 0.35); font-size: 0.83rem; line-height: 1.55; color: var(--ink); text-align: center; }
+    .rsvp-result.show { display: block; }
+
+    .attendee-board {
+      text-align: left;
+      background: #faf6ed;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .board-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .board-title { font-size: 0.88rem; font-weight: 700; color: var(--envelope-body); }
+    .refresh-btn {
+      background: #fffdf8;
+      border: 1px solid rgba(124, 35, 50, 0.3);
+      color: var(--envelope-body);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .board-summary { font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 10px; }
+    .attendee-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .attendee-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fffdf8;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      font-size: 0.85rem;
+    }
+    .status-pill { font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+    .status-참석 { background: #e3f5ec; color: #1b6b46; }
+    .status-불참 { background: #fae6e8; color: #9c2b35; }
+    .status-미정 { background: #efe9dc; color: #6e665e; }
+    .board-empty { font-size: 0.8rem; color: var(--ink-muted); text-align: center; padding: 8px 0; }
+
+    .nav-actions { display: flex; justify-content: center; gap: 16px; margin-top: 20px; flex-wrap: wrap; }
+    .ghost-link { background: none; border: none; color: var(--ink-muted); font-size: 0.8rem; text-decoration: underline; cursor: pointer; }
+  </style>
+</head>
+<body data-stage="envelope">
+  <canvas id="treeCanvas" aria-hidden="true"></canvas>
+
+  <section class="stage active" id="stageEnvelope">
+    <p class="envelope-kicker">Private Invitation</p>
+    <p class="hint">봉투를 눌러 초대장을 열어보세요</p>
+
+    <div class="envelope-wrapper" id="envelope" role="button" aria-label="초대장 열기">
+      <div class="envelope-back"></div>
+
+      <div class="letter-peek">
+        <span class="letter-monogram">Year-End &amp; New Year</span>
+        <div class="letter-ornament"><span></span></div>
+        <span class="letter-sub">Adieu 2026</span>
+        <span class="letter-main">WELCOME 2027</span>
+        <span class="letter-date">2027 . 01 . 03</span>
+      </div>
+
+      <!-- SVG 봉투 앞면 -->
+      <svg class="envelope-front-svg" viewBox="0 0 332 226" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="leftFold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#7c2030" />
+            <stop offset="100%" stop-color="#5d1420" />
+          </linearGradient>
+          <linearGradient id="rightFold" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#781e2d" />
+            <stop offset="100%" stop-color="#59131e" />
+          </linearGradient>
+          <linearGradient id="bottomFold" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#8b2536" />
+            <stop offset="100%" stop-color="#691826" />
+          </linearGradient>
+        </defs>
+        <polygon points="0,0 166,118 0,226" fill="url(#leftFold)" />
+        <polygon points="332,0 166,118 332,226" fill="url(#rightFold)" />
+        <polygon points="0,226 166,108 332,226" fill="url(#bottomFold)" />
+        <path d="M0,226 L166,108 L332,226" fill="none" stroke="rgba(212,175,55,0.45)" stroke-width="1" />
+        <rect x="0.5" y="0.5" width="331" height="225" rx="6" fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="1" />
+      </svg>
+
+      <!-- SVG 플랩 -->
+      <div class="envelope-flap" aria-hidden="true">
+        <svg viewBox="0 0 332 134" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="flapGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="#962a3c" />
+              <stop offset="100%" stop-color="#6e1b29" />
+            </linearGradient>
+          </defs>
+          <path d="M0,0 L332,0 L166,130 Z" fill="url(#flapGrad)" />
+          <path d="M0,0 L166,130 L332,0" fill="none" stroke="rgba(212,175,55,0.5)" stroke-width="1.2" />
+        </svg>
+      </div>
+
+      <div class="wax-seal"><span>2027</span></div>
+    </div>
+  </section>
+
+  <section class="stage tree-stage" id="stageTree">
+    <header class="tree-header">
+      <p class="badge">ㅎㅇ여</p>
+      <h2 class="tree-title">클쓰마쓰 트리</h2>
+    </header>
+    <div class="tree-footer">
+      <p class="progress-text" id="treeStatus">신기한 거 보여드림 끝까지 보셈...</p>
+      <button class="primary-btn soft" id="toDetailsBtn" type="button">초대장 세부 내용 보기 →</button>
+    </div>
+  </section>
+
+  <section class="stage" id="stageDetails">
+    <article class="card">
+      <p class="badge">Year-End & New Year Party</p>
+      <h1 class="title" id="partyTitle"></h1>
+
+      <div class="divider"></div>
+      <p class="greeting" id="partyGreeting"></p>
+
+      <section class="countdown-box" aria-label="디데이 카운트다운">
+        <div class="dday-label" id="ddayLabel">D-DAY</div>
+        <div class="timer-grid">
+          <div class="timer-item"><span class="timer-num" id="days">00</span><span class="timer-unit">Days</span></div>
+          <div class="timer-item"><span class="timer-num" id="hours">00</span><span class="timer-unit">Hours</span></div>
+          <div class="timer-item"><span class="timer-num" id="minutes">00</span><span class="timer-unit">Min</span></div>
+          <div class="timer-item"><span class="timer-num" id="seconds">00</span><span class="timer-unit">Sec</span></div>
+        </div>
+      </section>
+
+      <section class="info-section">
+        <div class="info-row">
+          <span class="info-label">일시</span>
+          <span class="info-value" id="partyDateText"></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">장소</span>
+          <div class="info-value" style="flex: 1;">
+            <div id="venueName"></div>
+            <div id="venueAddress" style="font-size: 0.82rem; color: #6e665e; margin-top: 2px;"></div>
+            <div class="map-links" id="mapLinks"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rsvp-box" id="rsvpBox" aria-label="참석 여부 응답">
+        <h2 class="rsvp-title">참석 여부 알려주기</h2>
+        <form id="rsvpForm">
+          <div class="form-group">
+            <label class="form-label" for="guestName">이름</label>
+            <input id="guestName" class="name-input" type="text" placeholder="예: 홍길동" maxlength="20" required />
+          </div>
+          <div class="form-group">
+            <span class="form-label">참석 여부</span>
+            <div class="attendance-group">
+              <label class="attendance-option"><input type="radio" name="attendance" value="참석" checked /><span>참석</span></label>
+              <label class="attendance-option" id="declineOption"><input type="radio" name="attendance" value="불참" /><span>불참</span></label>
+              <label class="attendance-option"><input type="radio" name="attendance" value="미정" /><span>미정</span></label>
+            </div>
+            <p class="escape-msg" id="escapeMsg"></p>
+          </div>
+          <button class="rsvp-submit-btn" id="rsvpSubmitBtn" type="submit">응답 저장하기</button>
+        </form>
+        <div class="rsvp-result" id="rsvpResult">
+          <div id="rsvpMessage"></div>
+        </div>
+      </section>
+
+      <section class="attendee-board" aria-label="참석자 명단">
+        <div class="board-header">
+          <span class="board-title">참석자 명단</span>
+          <button class="refresh-btn" id="refreshListBtn" type="button">새로고침</button>
+        </div>
+        <div class="board-summary" id="boardSummary">명단을 불러오는 중...</div>
+        <ul class="attendee-list" id="attendeeList"></ul>
+      </section>
+
+      <div class="nav-actions">
+        <button class="ghost-link" id="backToTreeBtn" type="button">트리 다시 보기</button>
+        <button class="ghost-link" id="resetEnvelopeBtn" type="button">봉투부터 다시 열기</button>
+      </div>
+    </article>
+  </section>
+
+  <script>
+    const PARTY_CONFIG = {
+      title: "ADIEU 2026,\nWELCOME 2027",
+      greeting: "안녕하세여 여러분\n2026년 마무리,\n2027년 시작 기념 파뤼 레쓰기릿 ~.",
+      targetDateTime: "2027-01-03T18:00:00+09:00",
+      dateDisplayText: "2027년 1월 3일 (일) 오후 6:00",
+      venueName: "",
+      venueAddress: "",
+      sheetApiUrl: "https://script.google.com/macros/s/AKfycbxc5ti5pk8wKCEmu6PIsfkANs9diyDBiIT9NwAPLfjmVccA0ct6pfNJmVvTOqoXms0DWw/exec",
+      treeBuildDurationMs: 4200
+    };
+
+    document.getElementById("partyTitle").innerHTML = PARTY_CONFIG.title.replace(/\n/g, "<br />");
+    document.getElementById("partyGreeting").innerHTML = PARTY_CONFIG.greeting.replace(/\n/g, "<br />");
+    document.getElementById("partyDateText").textContent = PARTY_CONFIG.dateDisplayText;
+
+    const venueNameEl = document.getElementById("venueName");
+    const venueAddressEl = document.getElementById("venueAddress");
+    const mapLinksEl = document.getElementById("mapLinks");
+
+    if (!PARTY_CONFIG.venueName && !PARTY_CONFIG.venueAddress) {
+      venueNameEl.innerHTML = `<span class="tbd-badge">장소 추후 공지 (미정)</span>`;
+    } else {
+      venueNameEl.textContent = PARTY_CONFIG.venueName || "상세 장소 안내";
+      if (PARTY_CONFIG.venueAddress) venueAddressEl.textContent = PARTY_CONFIG.venueAddress;
+      const query = encodeURIComponent(PARTY_CONFIG.venueAddress || PARTY_CONFIG.venueName);
+      mapLinksEl.innerHTML = `
+        <a class="map-btn" href="https://map.naver.com/p/search/${query}" target="_blank" rel="noopener">네이버 지도</a>
+        <a class="map-btn" href="https://map.kakao.com/link/search/${query}" target="_blank" rel="noopener">카카오맵</a>
+        <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=${query}" target="_blank" rel="noopener">구글 지도</a>
+      `;
+    }
+
+    const attendanceGroup = document.querySelector(".attendance-group");
+    const declineOption = document.getElementById("declineOption");
+    const escapeMsg = document.getElementById("escapeMsg");
+    const MAX_ESCAPE = 5;
+    let escapeCount = 0;
+
+    const escapeTexts = [
+      "김선환은 필참이다..",
+      "다시 생각해보슈",
+      "ㅋㅋㅋㅋ",
+      "포기해라",
+      "이걸 안 해?"
+    ];
+
+    function dodgeDeclineButton(e) {
+      if (escapeCount >= MAX_ESCAPE) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      escapeCount++;
+      const groupRect = attendanceGroup.getBoundingClientRect();
+      const btnRect = declineOption.getBoundingClientRect();
+
+      const maxLeft = -(btnRect.left - groupRect.left);
+      const maxRight = groupRect.right - btnRect.right;
+
+      const goLeft = Math.abs(maxLeft) > Math.abs(maxRight);
+      const rx = goLeft
+        ? Math.max(maxLeft, -95 - Math.random() * 35)
+        : Math.min(maxRight, 95 + Math.random() * 35);
+
+      const ry = -(Math.random() * 18);
+
+      declineOption.style.transform = `translate(${rx}px, ${ry}px)`;
+      escapeMsg.textContent = escapeTexts[Math.min(escapeCount - 1, escapeTexts.length - 1)];
+      escapeMsg.classList.add("show");
+
+      if (escapeCount >= MAX_ESCAPE) {
+        setTimeout(() => {
+          declineOption.style.transform = "translate(0, 0)";
+        }, 450);
+      }
+    }
+
+    declineOption.addEventListener("mouseenter", dodgeDeclineButton);
+    declineOption.addEventListener("touchstart", dodgeDeclineButton, { passive: false });
+    declineOption.addEventListener("click", (e) => {
+      if (escapeCount < MAX_ESCAPE) dodgeDeclineButton(e);
+    });
+
+    const boardSummaryEl = document.getElementById("boardSummary");
+    const attendeeListEl = document.getElementById("attendeeList");
+    const refreshListBtn = document.getElementById("refreshListBtn");
+
+    function renderList(list) {
+      attendeeListEl.innerHTML = "";
+      if (!list || list.length === 0) {
+        boardSummaryEl.textContent = "아직 응답한 사람이 없어요.";
+        attendeeListEl.innerHTML = `<li class="board-empty">첫 번째로 참석 여부를 남겨보세요!</li>`;
+        return;
+      }
+
+      const counts = { 참석: 0, 불참: 0, 미정: 0 };
+      for (const item of list) {
+        if (counts[item.status] !== undefined) counts[item.status]++;
+        const li = document.createElement("li");
+        li.className = "attendee-item";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = item.name;
+        const statusSpan = document.createElement("span");
+        statusSpan.className = `status-pill status-${item.status}`;
+        statusSpan.textContent = item.status;
+        li.appendChild(nameSpan);
+        li.appendChild(statusSpan);
+        attendeeListEl.appendChild(li);
+      }
+
+      boardSummaryEl.textContent = `참석 ${counts.참석} · 미정 ${counts.미정} · 불참 ${counts.불참}`;
+    }
+
+    async function fetchAttendees() {
+      if (!PARTY_CONFIG.sheetApiUrl) {
+        boardSummaryEl.textContent = "sheetApiUrl을 입력하면 실시간 명단이 표시됩니다.";
+        attendeeListEl.innerHTML = "";
+        return;
+      }
+      refreshListBtn.disabled = true;
+      refreshListBtn.textContent = "조회 중...";
+      try {
+        const res = await fetch(`${PARTY_CONFIG.sheetApiUrl}?t=${Date.now()}`);
+        const data = await res.json();
+        renderList(data.list || []);
+      } catch (_) {
+        boardSummaryEl.textContent = "명단을 불러오지 못했습니다. URL/배포 권한을 확인해 주세요.";
+      } finally {
+        refreshListBtn.disabled = false;
+        refreshListBtn.textContent = "새로고침";
+      }
+    }
+
+    refreshListBtn.addEventListener("click", fetchAttendees);
+
+    const RSVP_KEY = "adieu2026_party_rsvp";
+    const rsvpForm = document.getElementById("rsvpForm");
+    const guestNameInput = document.getElementById("guestName");
+    const rsvpSubmitBtn = document.getElementById("rsvpSubmitBtn");
+    const rsvpResult = document.getElementById("rsvpResult");
+    const rsvpMessage = document.getElementById("rsvpMessage");
+
+    function renderRsvpResult(name, status) {
+      rsvpMessage.innerHTML = `<strong>${name}</strong>님의 응답(<strong>${status}</strong>)이 저장되었습니다!`;
+      rsvpResult.classList.add("show");
+    }
+
+    rsvpForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = guestNameInput.value.trim();
+      const status = rsvpForm.querySelector('input[name="attendance"]:checked').value;
+      if (!name) return;
+
+      try { localStorage.setItem(RSVP_KEY, JSON.stringify({ name, status })); } catch (_) {}
+      renderRsvpResult(name, status);
+
+      if (!PARTY_CONFIG.sheetApiUrl) return;
+      rsvpSubmitBtn.disabled = true;
+      rsvpSubmitBtn.textContent = "저장 중...";
+      try {
+        await fetch(PARTY_CONFIG.sheetApiUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ name, status })
+        });
+        setTimeout(fetchAttendees, 1200);
+      } catch (_) {
+        rsvpMessage.innerHTML = `<strong>${name}</strong>님의 응답은 저장됐으나 시트 전송에 실패했습니다.`;
+      } finally {
+        rsvpSubmitBtn.disabled = false;
+        rsvpSubmitBtn.textContent = "응답 저장하기";
+      }
+    });
+
+    const stageEnvelope = document.getElementById("stageEnvelope");
+    const stageTree = document.getElementById("stageTree");
+    const stageDetails = document.getElementById("stageDetails");
+    const envelopeEl = document.getElementById("envelope");
+    const toDetailsBtn = document.getElementById("toDetailsBtn");
+    const treeStatusEl = document.getElementById("treeStatus");
+
+    let treeBuildStart = null;
+    let treeCompleted = false;
+
+    function setStage(name) {
+      document.body.setAttribute("data-stage", name);
+      stageEnvelope.classList.toggle("active", name === "envelope");
+      stageTree.classList.toggle("active", name === "tree");
+      stageDetails.classList.toggle("active", name === "details");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (name === "details") fetchAttendees();
+    }
+
+    function startTreeBuild() {
+      treeBuildStart = performance.now();
+      treeCompleted = false;
+      toDetailsBtn.classList.add("soft");
+      toDetailsBtn.textContent = "트리 완성 후 초대장 보기 →";
+      treeStatusEl.textContent = "신기한 거 보여드림 끝까지 보셈...";
+    }
+
+    envelopeEl.addEventListener("click", () => {
+      if (envelopeEl.classList.contains("opening")) return;
+      envelopeEl.classList.add("opening");
+      setTimeout(() => { setStage("tree"); startTreeBuild(); }, 950);
+    });
+
+    toDetailsBtn.addEventListener("click", () => setStage("details"));
+    document.getElementById("backToTreeBtn").addEventListener("click", () => {
+      setStage("tree");
+      if (!treeCompleted) startTreeBuild();
+    });
+    document.getElementById("resetEnvelopeBtn").addEventListener("click", () => {
+      envelopeEl.classList.remove("opening");
+      setStage("envelope");
+    });
+
+    const targetTime = new Date(PARTY_CONFIG.targetDateTime).getTime();
+    const ddayLabel = document.getElementById("ddayLabel");
+    const daysEl = document.getElementById("days");
+    const hoursEl = document.getElementById("hours");
+    const minutesEl = document.getElementById("minutes");
+    const secondsEl = document.getElementById("seconds");
+
+    function updateCountdown() {
+      const diff = targetTime - Date.now();
+      if (diff <= 0) {
+        ddayLabel.textContent = "PARTY DAY!";
+        daysEl.textContent = hoursEl.textContent = minutesEl.textContent = secondsEl.textContent = "00";
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff / 3600000) % 24);
+      const m = Math.floor((diff / 60000) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      const todayMid = new Date(); todayMid.setHours(0, 0, 0, 0);
+      const targetMid = new Date(PARTY_CONFIG.targetDateTime); targetMid.setHours(0, 0, 0, 0);
+      const dayDiff = Math.ceil((targetMid - todayMid) / 86400000);
+
+      ddayLabel.textContent = dayDiff === 0 ? "D-DAY" : `D-${dayDiff}`;
+      daysEl.textContent = String(d).padStart(2, "0");
+      hoursEl.textContent = String(h).padStart(2, "0");
+      minutesEl.textContent = String(m).padStart(2, "0");
+      secondsEl.textContent = String(s).padStart(2, "0");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    const canvas = document.getElementById("treeCanvas");
+    const ctx = canvas.getContext("2d");
+    let angle = 0;
+
+    const count = window.innerWidth < 480 ? 340 : 540;
+    const ornaments = ["#f3e5ab", "#ff6b81", "#7bed9f", "#70a1ff", "#ffffff"];
+    const particles = Array.from({ length: count }, (_, i) => {
+      const t = i / count;
+      const isOrnament = i % 18 === 0;
+      return {
+        t, y: t * 320 - 155, radius: t * 130, theta: i * 2.39996,
+        size: isOrnament ? 4.1 : 1.8,
+        color: isOrnament ? ornaments[i % ornaments.length] : (i % 3 === 0 ? "#f3e5ab" : "#5eead4"),
+        twinkleOffset: Math.random() * Math.PI * 2
+      };
+    });
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawStar(cx, cy, rot, scaleProgress) {
+      if (scaleProgress <= 0) return;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scaleProgress, scaleProgress);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 15 : 6.2;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "#ffe58f";
+      ctx.shadowColor = "#ffd43b";
+      ctx.shadowBlur = 18;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function render(now) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      ctx.clearRect(0, 0, vw, vh);
+
+      const elapsed = treeBuildStart ? now - treeBuildStart : PARTY_CONFIG.treeBuildDurationMs;
+      const progress = Math.max(0, Math.min(1, elapsed / PARTY_CONFIG.treeBuildDurationMs));
+
+      if (progress >= 1 && !treeCompleted) {
+        treeCompleted = true;
+        toDetailsBtn.classList.remove("soft");
+        toDetailsBtn.textContent = "초대장 세부 내용 보기 →";
+        treeStatusEl.textContent = "트리가 완성되었습니다. 다음 페이지로 넘어가세요.";
+      }
+
+      const centerX = vw / 2;
+      const centerY = vh * 0.46;
+      angle += 0.013;
+
+      const visibleCount = Math.floor(particles.length * progress);
+      const projected = [];
+
+      for (let i = 0; i < visibleCount; i++) {
+        const p = particles[i];
+        const a = p.theta + angle;
+        const x3d = Math.cos(a) * p.radius;
+        const z3d = Math.sin(a) * p.radius;
+        const scale = 360 / (360 + z3d);
+        projected.push({
+          x: centerX + x3d * scale, y: centerY + p.y * scale, z: z3d,
+          r: p.size * scale, color: p.color,
+          alpha: 0.45 + 0.55 * Math.sin(now * 0.004 + p.twinkleOffset)
+        });
+      }
+
+      projected.sort((a, b) => a.z - b.z);
+      for (const pt of projected) {
+        ctx.globalAlpha = Math.max(0.15, Math.min(1, pt.alpha));
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, Math.max(0.8, pt.r), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+      const starProgress = Math.max(0, Math.min(1, (progress - 0.82) / 0.18));
+      drawStar(centerX, centerY - 172, angle * 0.55, starProgress);
+
+      requestAnimationFrame(render);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
